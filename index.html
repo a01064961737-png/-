@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1억 창업 AI 플래너 & 기말고사 커리큘럼</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Budget & 12-Month Cashflow Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #4f46e5;
+      margin-top: -5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Subtle Fade Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    /* Print Styles for Exam Cheat Sheet */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+  <!-- Top Navigation & Fixed Simulation Rules -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-sm">
+              <i class="fa-solid fa-rocket text-sm"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+                1억 창업 AI 플래너 <span class="text-indigo-600">&amp; 기말고사 커리큘럼</span>
+              </h1>
+              <p class="text-xs text-slate-500">Powered by Gemini AI · 실전 창업 시뮬레이션 &amp; 시험 대비</p>
+            </div>
+          </div>
+          <!-- Mobile Saved Plans Toggle -->
+          <button onclick="toggleSavedDrawer()" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+            <i class="fa-solid fa-folder-open text-indigo-600"></i>
+            <span>보관함 (<span id="saved-count-mobile">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Fixed Rules Pills + Saved Plans Button -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+            <i class="fa-solid fa-won-sign text-[10px]"></i> 자본금 1억원 고정
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+            <i class="fa-regular fa-clock text-[10px]"></i> 준비기간 3개월
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+            <i class="fa-solid fa-shield-heart text-[10px]"></i> 1년 생존 목표
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+            <i class="fa-solid fa-ban text-[10px]"></i> 추가 대출 불가
+          </span>
+          <button onclick="toggleSavedDrawer()" class="hidden md:inline-flex items-center gap-1.5 ml-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition shadow-sm">
+            <i class="fa-solid fa-bookmark"></i>
+            <span>저장된 플랜 (<span id="saved-count-desktop">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Saved Plans Drawer (Overlay) -->
+  <div id="saved-drawer-backdrop" onclick="toggleSavedDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden no-print transition-opacity"></div>
+  <aside id="saved-drawer" class="fixed top-0 right-0 h-full w-80 sm:w-96 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col no-print">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-bookmark text-indigo-600"></i>
+        <h2 class="font-bold text-slate-900 text-sm">저장된 1억 창업 플랜</h2>
+      </div>
+      <button onclick="toggleSavedDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="saved-plans-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Rendered via JS -->
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Input Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 no-print">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Left: Primary Business Idea Input -->
+        <div class="flex-1 space-y-4">
+          <div>
+            <label for="business-idea" class="block text-sm font-bold text-slate-800 mb-1.5">
+              어떤 사업 아이템으로 1억 창업을 시뮬레이션할까요? <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="business-idea"
+              type="text"
+              placeholder="예: 24시간 무인 헬스장, 산업설비 출장 점검 플랫폼, 1인 프리미엄 도시락 배달..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm sm:text-base transition"
+            />
+          </div>
+
+          <!-- Quick Select Example Chips -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 mr-1"><i class="fa-solid fa-wand-magic-sparkles text-indigo-500 mr-1"></i>추천 아이템:</span>
+            <button type="button" onclick="selectExample('24시간 무인 헬스장')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-transparent hover:border-indigo-200 transition">
+              24시간 무인 헬스장
+            </button>
+            <button type="button" onclick="selectExample('산업설비 출장 점검 플랫폼')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-transparent hover:border-indigo-200 transition">
+              산업설비 출장 점검 플랫폼
+            </button>
+            <button type="button" onclick="selectExample('1인 프리미엄 도시락 배달')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-transparent hover:border-indigo-200 transition">
+              1인 프리미엄 도시락 배달
+            </button>
+            <button type="button" onclick="selectExample('무인 반려동물 셀프 목욕방')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-transparent hover:border-indigo-200 transition">
+              무인 반려동물 셀프 목욕방
+            </button>
+            <button type="button" onclick="selectExample('스마트팜 샐러드 구독')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-transparent hover:border-indigo-200 transition">
+              스마트팜 샐러드 구독
+            </button>
+          </div>
+
+          <!-- Optional Details Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label for="target-region" class="block text-xs font-semibold text-slate-600 mb-1">타겟 지역 / 상권 (선택)</label>
+              <input id="target-region" type="text" placeholder="예: 울산 남구 오피스 밀집지" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 outline-none text-xs sm:text-sm transition" />
+            </div>
+            <div>
+              <label for="team-size" class="block text-xs font-semibold text-slate-600 mb-1">팀원 수 (선택)</label>
+              <input id="team-size" type="text" placeholder="예: 1인 창업 / 공동창업 2인" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 outline-none text-xs sm:text-sm transition" />
+            </div>
+            <div>
+              <label for="key-diff" class="block text-xs font-semibold text-slate-600 mb-1">강조할 차별화 포인트 (선택)</label>
+              <input id="key-diff" type="text" placeholder="예: AI 자동화, 초저가 구독" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 outline-none text-xs sm:text-sm transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Primary Action CTA -->
+        <div class="lg:w-72 flex flex-col justify-between bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <div class="space-y-2 mb-4">
+            <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-sparkles text-indigo-600"></i> AI 자동 생성 항목
+            </div>
+            <ul class="text-xs text-slate-600 space-y-1.5">
+              <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> 사업 플랜 &amp; 3개월 로드맵</li>
+              <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> 1억원(8대 항목) 정밀 예산 배분</li>
+              <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> 수익구조 &amp; 12개월 생존 손익</li>
+              <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> 4대 위기 비상대응 매뉴얼</li>
+              <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> 기말고사 암기 커리큘럼 &amp; 답안지</li>
+            </ul>
+          </div>
+          <button
+            id="generate-btn"
+            onclick="generateFullPlan()"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <i class="fa-solid fa-bolt"></i>
+            <span>Gemini AI로 1억 창업 풀패키지 생성</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Progress Indicator -->
+    <section id="loading-section" class="hidden bg-white rounded-2xl border border-indigo-100 shadow-sm p-10 text-center space-y-4 no-print">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600">
+        <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 id="loading-title" class="text-base sm:text-lg font-bold text-slate-900">Gemini AI가 1억 창업 풀패키지를 설계하고 있습니다...</h3>
+        <p id="loading-subtitle" class="text-xs sm:text-sm text-slate-500">자본금 1억원 한도 내 예산 배분, 12개월 손익, 비상대응 및 기말고사 답안지를 구성 중입니다.</p>
+      </div>
+      <div class="max-w-md mx-auto w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+        <div id="loading-bar" class="bg-gradient-to-r from-indigo-600 to-blue-500 h-2 rounded-full transition-all duration-500" style="width: 15%"></div>
+      </div>
+    </section>
+
+    <!-- Empty State (Before first generation) -->
+    <section id="empty-state" class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-14 text-center space-y-3 no-print">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+        <i class="fa-solid fa-lightbulb text-xl"></i>
+      </div>
+      <h2 class="text-base sm:text-lg font-bold text-slate-800">사업 아이템을 입력하고 AI 풀패키지를 생성해보세요</h2>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
+        위 추천 아이템을 클릭하거나 직접 아이디어를 입력하면, 1억원 예산에 딱 맞춘 사업계획서부터 기말고사 서술형 답안지까지 즉시 완성됩니다.
+      </p>
+    </section>
+
+    <!-- Results Dashboard Container -->
+    <div id="results-dashboard" class="hidden space-y-5 animate-fade-in">
+
+      <!-- Result Header Bar (Company Name + Save Button) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white">AI 생성 완료</span>
+            <h2 id="res-company-name" class="text-lg sm:text-xl font-extrabold text-slate-900">회사명</h2>
+          </div>
+          <p id="res-slogan" class="text-xs sm:text-sm text-slate-600 mt-1">슬로건</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="saveCurrentPlan()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-regular fa-bookmark text-indigo-600"></i> 현재 플랜 저장
+          </button>
+          <button onclick="switchTab('tab-exam')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-graduation-cap"></i> 기말고사 답안지 바로가기
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Navigation Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-1.5 shadow-sm overflow-x-auto no-print">
+        <nav class="flex space-x-1 min-w-max" role="tablist">
+          <button onclick="switchTab('tab-plan')" data-tab="tab-plan" class="tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm">
+            <i class="fa-solid fa-compass"></i> 1. 사업 플랜
+          </button>
+          <button onclick="switchTab('tab-budget')" data-tab="tab-budget" class="tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-pie"></i> 2. 1억 예산 배분
+          </button>
+          <button onclick="switchTab('tab-revenue')" data-tab="tab-revenue" class="tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-line"></i> 3. 수익구조 &amp; 손익
+          </button>
+          <button onclick="switchTab('tab-crisis')" data-tab="tab-crisis" class="tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i> 4. 비상대응 매뉴얼
+          </button>
+          <button onclick="switchTab('tab-exam')" data-tab="tab-exam" class="tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-pen"></i> 5. 기말고사 커리큘럼
+          </button>
+        </nav>
+      </div>
+
+      <!-- TAB 1: 사업 플랜 (Mission 01·02) -->
+      <section id="tab-plan" class="tab-panel space-y-5 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-sm mb-2">
+              <i class="fa-solid fa-users"></i> 타겟 고객 페르소나
+            </div>
+            <p id="plan-target" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+            <div class="flex items-center gap-2 text-blue-600 font-bold text-sm mb-2">
+              <i class="fa-solid fa-gem"></i> 핵심 고객가치 (Value Prop)
+            </div>
+            <p id="plan-value" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+            <div class="flex items-center gap-2 text-emerald-600 font-bold text-sm mb-2">
+              <i class="fa-solid fa-trophy"></i> 핵심 차별화 포인트
+            </div>
+            <p id="plan-diff" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          </div>
+        </div>
+
+        <!-- 3-Month Prep Roadmap -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-indigo-600"></i> 3개월 창업 준비 로드맵 (Mission 02)
+            </h3>
+            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">오픈 D-90 ~ D-Day</span>
+          </div>
+          <div id="plan-roadmap" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 1억 예산 배분 (Mission 03) -->
+      <section id="tab-budget" class="tab-panel hidden space-y-5 no-print">
+        <!-- Budget Status Header -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">총 배정 예산 (목표: 1억원 = 10,000만원)</div>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="budget-total-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900">10,000만원</span>
+              <span id="budget-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">1억원 정확히 일치</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="autoFitBudget()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> 1억원 자동 맞춤
+            </button>
+          </div>
+        </div>
+
+        <!-- Budget Chart + Interactive Sliders -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Chart -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+            <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-indigo-600"></i> 항목별 예산 비중 (%)
+            </h3>
+            <div class="relative flex-1 min-h-[280px] flex items-center justify-center">
+              <canvas id="budgetChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: 8 Interactive Categories -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-indigo-600"></i> 8대 항목별 예산 조정 (단위: 만원)
+              </h3>
+              <span class="text-xs text-slate-500">슬라이더나 숫자를 직접 수정해보세요</span>
+            </div>
+            <div id="budget-sliders-container" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 수익구조 & 손익 (Mission 04) -->
+      <section id="tab-revenue" class="tab-panel hidden space-y-5 no-print">
+        <!-- Key Metrics Grid -->
+        <div id="revenue-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- 12-Month Survival Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-chart-area text-indigo-600"></i> 12개월 생존 현금흐름 &amp; 순이익 추이
+            </h3>
+            <span class="text-xs text-slate-500">단위: 만원 (초기 비상예비비 기반 누적 현금잔고 포함)</span>
+          </div>
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="cashflowChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 12-Month Projection Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">월별 상세 손익 및 생존 지표 (1년)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-4 font-semibold">월차</th>
+                  <th class="py-3 px-4 font-semibold text-right">예상 매출</th>
+                  <th class="py-3 px-4 font-semibold text-right">총 비용</th>
+                  <th class="py-3 px-4 font-semibold text-right">월 순이익</th>
+                  <th class="py-3 px-4 font-semibold text-right">누적 현금잔고</th>
+                  <th class="py-3 px-4 font-semibold">핵심 마일스톤</th>
+                </tr>
+              </thead>
+              <tbody id="cashflow-table-body" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 비상대응 매뉴얼 (위기관리) -->
+      <section id="tab-crisis" class="tab-panel hidden space-y-4 no-print">
+        <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-4 flex items-start gap-3">
+          <i class="fa-solid fa-shield-halved text-rose-600 text-lg mt-0.5"></i>
+          <div>
+            <h3 class="text-sm font-bold text-rose-900">1년 생존을 위한 4대 위기 시나리오 &amp; 비상예비비 집행 매뉴얼</h3>
+            <p class="text-xs text-rose-700 mt-0.5">추가 대출이 불가능한 조건에서, 위기 징후 포착 시 즉각 실행할 수 있는 단계별 대응 전략입니다.</p>
+          </div>
+        </div>
+        <div id="crisis-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 5: 기말고사 대비 커리큘럼 & 답안지 -->
+      <section id="tab-exam" class="tab-panel hidden space-y-5">
+        <!-- Action Buttons (Copy & Print) -->
+        <div class="bg-indigo-50/80 border border-indigo-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div>
+            <h3 class="text-sm font-bold text-indigo-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-graduation-cap text-indigo-600"></i> 기말고사 A+ 대비 암기 커리큘럼 &amp; 답안지
+            </h3>
+            <p class="text-xs text-indigo-700 mt-0.5">핵심 숫자만 외워서 시험지에 바로 옮겨 적을 수 있도록 구조화했습니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyExamSheet()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 전체 답안 복사하기
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i> 시험 요약본 인쇄 / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Printable Container -->
+        <div id="print-area" class="space-y-5">
+          <!-- Print Header (Visible mostly in print) -->
+          <div class="hidden print:block border-b-2 border-slate-900 pb-3 mb-4">
+            <h1 id="print-title" class="text-xl font-bold">1억 창업 기말고사 요약 답안지</h1>
+            <p class="text-xs text-slate-600 mt-1">조건: 자본금 1억원 고정 · 준비기간 3개월 · 1년 생존 목표 · 추가 대출 불가</p>
+          </div>
+
+          <!-- 1. 5-Step Memorization Curriculum -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm print-break-inside-avoid">
+            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-brain text-indigo-600"></i> 5단계 초단기 암기 커리큘럼
+            </h3>
+            <div id="exam-curriculum-list" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 2. Copy-Paste Exam Answer Sheet Template -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm print-break-inside-avoid">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-pen-nib text-blue-600"></i> 「시험지 바로 옮겨 쓰기」 서술형 답안 템플릿
+              </h3>
+              <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full no-print">서론-본론-예산/수익-비상대응-결론</span>
+            </div>
+            <div id="exam-answer-sheet" class="space-y-4 text-sm text-slate-800 leading-relaxed">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Expected Professor Q&A -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm print-break-inside-avoid">
+            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-comments text-emerald-600"></i> 교수님 예상 질문 &amp; 모범 답변 (구술/서술 대비)
+            </h3>
+            <div id="exam-qa-list" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive AI Mentor Chat Panel -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden no-print">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">Gemini 창업 &amp; 기말고사 AI 멘토</h3>
+              <p class="text-[11px] text-slate-300">현재 생성된 사업 플랜을 바탕으로 추가 질문에 답변해 드립니다.</p>
+            </div>
+          </div>
+          <span class="text-[11px] bg-white/10 px-2.5 py-1 rounded-full text-indigo-200">실시간 컨텍스트 연동</span>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="p-4 sm:p-5 h-64 overflow-y-auto space-y-3 bg-slate-50/70">
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5">
+              <i class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-2.5 text-xs sm:text-sm text-slate-700 shadow-2xs max-w-[85%]">
+              안녕하세요! 방금 생성된 1억 창업 플랜에 대해 궁금한 점이나 수정하고 싶은 방향, 기말고사 요약 요청 등을 편하게 물어보세요.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Question Chips -->
+        <div class="px-4 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+          <button onclick="sendQuickChat('비상예비비를 500만원 더 늘리면 어떤 항목을 줄이는 게 좋을까?')" class="px-2.5 py-1 rounded-full text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">
+            💡 예비비를 더 늘리면 어떻게 바뀌어?
+          </button>
+          <button onclick="sendQuickChat('이 사업계획서를 기말고사 서술형 5줄로 초간단 요약해줘.')" class="px-2.5 py-1 rounded-full text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">
+            📝 기말고사 서술형 5줄 요약해줘
+          </button>
+          <button onclick="sendQuickChat('인근 대형 경쟁사 등장 시 대응 전략을 더 구체적으로 써줘.')" class="px-2.5 py-1 rounded-full text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">
+            🛡️ 경쟁사 대응을 더 구체적으로 써줘
+          </button>
+        </div>
+
+        <!-- Chat Input -->
+        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="AI 멘토에게 질문하세요 (예: 손익분기점을 2개월 앞당길 방법은?)"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 outline-none text-xs sm:text-sm"
+          />
+          <button
+            id="chat-send-btn"
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <span>전송</span>
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white no-print">
+    <p>1억 창업 AI 플래너 &amp; 기말고사 커리큘럼 · Gemini AI 기반 창업 시뮬레이션</p>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & GLOBAL STATE
+    // =========================================================================
+    const apiKey = ""; // Canvas runtime automatically injects the API key
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    const STORAGE_KEY = "startup_100m_ai_plans_v1";
+
+    let currentPlan = null;
+    let currentIdeaMeta = { idea: "", region: "", team: "", diff: "" };
+    let budgetChartInstance = null;
+    let cashflowChartInstance = null;
+
+    // Color palette for 8 budget categories
+    const BUDGET_COLORS = [
+      '#4f46e5', // Indigo
+      '#2563eb', // Blue
+      '#0891b2', // Cyan
+      '#059669', // Emerald
+      '#d97706', // Amber
+      '#ea580c', // Orange
+      '#7c3aed', // Violet
+      '#e11d48'  // Rose (비상예비비)
+    ];
+
+    // =========================================================================
+    // 2. UTILITY FUNCTIONS (Toast, Formatting, Exponential Backoff Fetch)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        warning: "bg-amber-500 text-white",
+        info: "bg-slate-900 text-white"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        error: "fa-circle-exclamation",
+        warning: "fa-triangle-exclamation",
+        info: "fa-circle-info"
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatManwon(num) {
+      const n = Math.round(Number(num) || 0);
+      if (Math.abs(n) >= 10000) {
+        const eok = Math.floor(Math.abs(n) / 10000);
+        const rem = Math.abs(n) % 10000;
+        const sign = n < 0 ? "-" : "";
+        return rem === 0 ? `${sign}${eok}억원` : `${sign}${eok}억 ${rem.toLocaleString()}만원`;
+      }
+      return `${n.toLocaleString()}만원`;
+    }
+
+    function formatWon(num) {
+      return `${Math.round(Number(num) || 0).toLocaleString()}원`;
+    }
+
+    // Exponential backoff fetch wrapper (1s, 2s, 4s)
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+          const errText = await response.text();
+          throw new Error(`API Error (${response.status}): ${errText}`);
+        } catch (err) {
+          if (attempt < maxRetries) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. UI INTERACTIONS (Example Chips, Tabs, Drawer)
+    // =========================================================================
+    function selectExample(text) {
+      document.getElementById("business-idea").value = text;
+      document.getElementById("business-idea").focus();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = "tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm";
+        } else {
+          btn.className = "tab-btn flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2";
+        }
+      });
+
+      // Trigger chart resize if switching to chart tabs
+      if (tabId === "tab-budget" && budgetChartInstance) budgetChartInstance.resize();
+      if (tabId === "tab-revenue" && cashflowChartInstance) cashflowChartInstance.resize();
+    }
+
+    function toggleSavedDrawer() {
+      const drawer = document.getElementById("saved-drawer");
+      const backdrop = document.getElementById("saved-drawer-backdrop");
+      const isClosed = drawer.classList.contains("translate-x-full");
+      if (isClosed) {
+        renderSavedPlansList();
+        drawer.classList.remove("translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        drawer.classList.add("translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 4. GEMINI API: STRUCTURED JSON PLAN GENERATION
+    // =========================================================================
+    const PLAN_RESPONSE_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        companyName: { type: "STRING" },
+        slogan: { type: "STRING" },
+        businessPlan: {
+          type: "OBJECT",
+          properties: {
+            targetPersona: { type: "STRING" },
+            valueProposition: { type: "STRING" },
+            differentiation: { type: "STRING" },
+            roadmap: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  month: { type: "STRING" },
+                  title: { type: "STRING" },
+                  tasks: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["month", "title", "tasks"]
+              }
+            }
+          },
+          required: ["targetPersona", "valueProposition", "differentiation", "roadmap"]
+        },
+        budget: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              category: { type: "STRING" },
+              amountManwon: { type: "INTEGER" },
+              description: { type: "STRING" }
+            },
+            required: ["category", "amountManwon", "description"]
+          }
+        },
+        revenue: {
+          type: "OBJECT",
+          properties: {
+            arpuWon: { type: "INTEGER" },
+            monthlyCustomers: { type: "INTEGER" },
+            monthlyRevenueManwon: { type: "INTEGER" },
+            monthlyFixedCostManwon: { type: "INTEGER" },
+            monthlyVariableCostManwon: { type: "INTEGER" },
+            monthlyNetProfitManwon: { type: "INTEGER" },
+            bepMonths: { type: "NUMBER" },
+            cashflow12Months: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  month: { type: "INTEGER" },
+                  revenueManwon: { type: "INTEGER" },
+                  costManwon: { type: "INTEGER" },
+                  profitManwon: { type: "INTEGER" },
+                  cumulativeCashManwon: { type: "INTEGER" },
+                  milestone: { type: "STRING" }
+                },
+                required: ["month", "revenueManwon", "costManwon", "profitManwon", "cumulativeCashManwon", "milestone"]
+              }
+            }
+          },
+          required: [
+            "arpuWon", "monthlyCustomers", "monthlyRevenueManwon",
+            "monthlyFixedCostManwon", "monthlyVariableCostManwon",
+            "monthlyNetProfitManwon", "bepMonths", "cashflow12Months"
+          ]
+        },
+        crises: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              severity: { type: "STRING" },
+              warningSigns: { type: "STRING" },
+              actionSteps: { type: "ARRAY", items: { type: "STRING" } },
+              reserveTrigger: { type: "STRING" }
+            },
+            required: ["title", "severity", "warningSigns", "actionSteps", "reserveTrigger"]
+          }
+        },
+        examPrep: {
+          type: "OBJECT",
+          properties: {
+            curriculum: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  step: { type: "INTEGER" },
+                  title: { type: "STRING" },
+                  keyNumbers: { type: "STRING" },
+                  studyTip: { type: "STRING" }
+                },
+                required: ["step", "title", "keyNumbers", "studyTip"]
+              }
+            },
+            answerSheet: {
+              type: "OBJECT",
+              properties: {
+                intro: { type: "STRING" },
+                bodyPlan: { type: "STRING" },
+                budgetAndRevenue: { type: "STRING" },
+                crisisResponse: { type: "STRING" },
+                conclusion: { type: "STRING" }
+              },
+              required: ["intro", "bodyPlan", "budgetAndRevenue", "crisisResponse", "conclusion"]
+            },
+            professorQA: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  modelAnswer: { type: "STRING" }
+                },
+                required: ["question", "modelAnswer"]
+              }
+            }
+          },
+          required: ["curriculum", "answerSheet", "professorQA"]
+        }
+      },
+      required: ["companyName", "slogan", "businessPlan", "budget", "revenue", "crises", "examPrep"]
+    };
+
+    async function generateFullPlan() {
+      const idea = document.getElementById("business-idea").value.trim();
+      const region = document.getElementById("target-region").value.trim();
+      const team = document.getElementById("team-size").value.trim();
+      const diff = document.getElementById("key-diff").value.trim();
+
+      if (!idea) {
+        showToast("사업 아이템 또는 분야를 입력해주세요.", "warning");
+        document.getElementById("business-idea").focus();
+        return;
+      }
+
+      currentIdeaMeta = { idea, region, team, diff };
+
+      // UI Loading State
+      const btn = document.getElementById("generate-btn");
+      btn.disabled = true;
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("results-dashboard").classList.add("hidden");
+      document.getElementById("loading-section").classList.remove("hidden");
+
+      const bar = document.getElementById("loading-bar");
+      const title = document.getElementById("loading-title");
+      bar.style.width = "20%";
+      title.textContent = "Gemini AI가 사업 모델과 1억원 예산을 설계 중입니다...";
+
+      const progressTimer = setInterval(() => {
+        const w = parseInt(bar.style.width, 10);
+        if (w < 85) bar.style.width = (w + 12) + "%";
+        if (w > 45) title.textContent = "12개월 생존 손익과 기말고사 암기 답안지를 작성 중입니다...";
+      }, 900);
+
+      const systemPrompt = `당신은 대한민국 최고의 실전 창업 컨설턴트이자 대학 창업학 기말고사 채점 교수입니다.
+사용자가 입력한 사업 아이템에 대해 아래의 엄격한 제약 조건을 100% 준수하는 창업 풀패키지를 JSON으로 작성하세요.
+[필수 제약 조건]
+1. 총 자본금: 정확히 1억원 (10,000만원) 고정. 추가 대출 및 투자 유치 절대 불가.
+2. 준비기간: 3개월 (1개월차, 2개월차, 3개월차).
+3. 목표: 오픈 후 1년(12개월) 동안 흑자 전환 및 생존.
+4. 예산 배분(budget)은 반드시 다음 8개 카테고리 순서대로 작성하고, amountManwon(만원 단위 정수)의 합계가 정확히 10000이 되어야 합니다:
+   1) 임대료/보증금
+   2) 인테리어/설비
+   3) 제품개발/초도물량
+   4) 마케팅/홍보
+   5) 인건비
+   6) 운영비/공과금
+   7) 인허가/기타
+   8) 비상예비비 (최소 1,000만원 이상 권장)
+5. 비상대응(crises)은 4가지 현실적 위기 시나리오를 작성하세요.
+6. 기말고사 대비(examPrep)는 학생이 시험장에서 숫자를 헷갈리지 않고 바로 옮겨 적을 수 있도록 핵심 키워드와 숫자 중심으로 명쾌하게 작성하세요.`;
+
+      const userPrompt = `사업 아이템: ${idea}
+타겟 지역/상권: ${region || "미지정 (아이템에 가장 적합한 상권 추천)"}
+팀원 수: ${team || "미지정 (1~2인 소규모 창업 기준)"}
+강조할 차별화 포인트: ${diff || "미지정 (경쟁력 있는 차별화 제안)"}
+
+위 조건으로 1억 창업 풀패키지와 기말고사 대비 커리큘럼을 생성해 주세요.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: PLAN_RESPONSE_SCHEMA,
+          temperature: 0.7
+        }
+      };
+
+      try {
+        const response = await fetchWithRetry(GEMINI_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error("AI 응답이 비어 있습니다.");
+
+        const parsed = JSON.parse(rawText);
+
+        // Normalize budget to guarantee EXACTLY 10,000 만원 (1억원)
+        normalizeBudgetTo100M(parsed.budget);
+
+        currentPlan = parsed;
+        bar.style.width = "100%";
+
+        setTimeout(() => {
+          clearInterval(progressTimer);
+          document.getElementById("loading-section").classList.add("hidden");
+          document.getElementById("results-dashboard").classList.remove("hidden");
+          renderAllTabs();
+          switchTab("tab-plan");
+          showToast("1억 창업 풀패키지가 성공적으로 생성되었습니다!", "success");
+        }, 350);
+
+      } catch (error) {
+        clearInterval(progressTimer);
+        document.getElementById("loading-section").classList.add("hidden");
+        document.getElementById("empty-state").classList.remove("hidden");
+        showToast("생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "error");
+        console.error(error);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function normalizeBudgetTo100M(budgetArr) {
+      if (!Array.isArray(budgetArr) || budgetArr.length === 0) return;
+      let sum = budgetArr.reduce((acc, item) => acc + (Number(item.amountManwon) || 0), 0);
+      const diff = 10000 - sum;
+      if (diff !== 0) {
+        // Adjust the last item (비상예비비) or largest item so sum is strictly 10,000
+        const reserveIdx = budgetArr.findIndex(b => b.category.includes("예비비"));
+        const targetIdx = reserveIdx !== -1 ? reserveIdx : budgetArr.length - 1;
+        budgetArr[targetIdx].amountManwon = Math.max(0, (Number(budgetArr[targetIdx].amountManwon) || 0) + diff);
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS FOR ALL 5 TABS
+    // =========================================================================
+    function renderAllTabs() {
+      if (!currentPlan) return;
+
+      // Header
+      document.getElementById("res-company-name").textContent = currentPlan.companyName;
+      document.getElementById("res-slogan").textContent = `"${currentPlan.slogan}"`;
+      document.getElementById("print-title").textContent = `[1억 창업 기말고사 답안지] ${currentPlan.companyName}`;
+
+      renderTab1Plan();
+      renderTab2Budget();
+      renderTab3Revenue();
+      renderTab4Crisis();
+      renderTab5Exam();
+    }
+
+    // TAB 1: 사업 플랜
+    function renderTab1Plan() {
+      const bp = currentPlan.businessPlan;
+      document.getElementById("plan-target").textContent = bp.targetPersona;
+      document.getElementById("plan-value").textContent = bp.valueProposition;
+      document.getElementById("plan-diff").textContent = bp.differentiation;
+
+      const roadmapEl = document.getElementById("plan-roadmap");
+      roadmapEl.innerHTML = bp.roadmap.map((m, idx) => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+            <span class="text-xs font-bold text-indigo-600">${m.month}</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2.5">${m.title}</h4>
+          <ul class="space-y-1.5 text-xs text-slate-600 flex-1">
+            ${m.tasks.map(t => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-indigo-500 mt-0.5 text-[10px]"></i><span>${t}</span></li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    // TAB 2: 1억 예산 배분
+    function renderTab2Budget() {
+      const container = document.getElementById("budget-sliders-container");
+      container.innerHTML = currentPlan.budget.map((item, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${BUDGET_COLORS[idx % BUDGET_COLORS.length]}"></span>
+              <span class="text-xs sm:text-sm font-bold text-slate-800">${item.category}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input
+                type="number"
+                min="0"
+                max="10000"
+                step="50"
+                value="${item.amountManwon}"
+                oninput="updateBudgetItem(${idx}, this.value)"
+                class="w-20 sm:w-24 px-2 py-1 text-right text-xs sm:text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-indigo-500 outline-none"
+              />
+              <span class="text-xs font-medium text-slate-500">만원</span>
+            </div>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="6000"
+            step="50"
+            value="${item.amountManwon}"
+            oninput="updateBudgetItem(${idx}, this.value)"
+            class="w-full"
+          />
+          <p class="text-[11px] text-slate-500">${item.description}</p>
+        </div>
+      `).join("");
+
+      updateBudgetSummaryAndChart();
+    }
+
+    function updateBudgetItem(index, newVal) {
+      const val = Math.max(0, parseInt(newVal, 10) || 0);
+      currentPlan.budget[index].amountManwon = val;
+
+      // Sync both range and number inputs for this item
+      const itemDiv = document.getElementById("budget-sliders-container").children[index];
+      if (itemDiv) {
+        itemDiv.querySelector('input[type="number"]').value = val;
+        itemDiv.querySelector('input[type="range"]').value = Math.min(val, 6000);
+      }
+      updateBudgetSummaryAndChart();
+    }
+
+    function autoFitBudget() {
+      if (!currentPlan) return;
+      const total = currentPlan.budget.reduce((acc, b) => acc + b.amountManwon, 0);
+      if (total === 10000) {
+        showToast("이미 정확히 1억원(10,000만원)에 맞춰져 있습니다.", "info");
+        return;
+      }
+
+      const diff = 10000 - total;
+      const reserveIdx = currentPlan.budget.findIndex(b => b.category.includes("예비비"));
+      if (reserveIdx !== -1 && currentPlan.budget[reserveIdx].amountManwon + diff >= 500) {
+        currentPlan.budget[reserveIdx].amountManwon += diff;
+      } else if (total > 0) {
+        // Proportional scaling
+        let running = 0;
+        currentPlan.budget.forEach((b, i) => {
+          if (i === currentPlan.budget.length - 1) {
+            b.amountManwon = Math.max(0, 10000 - running);
+          } else {
+            b.amountManwon = Math.round((b.amountManwon / total) * 10000);
+            running += b.amountManwon;
+          }
+        });
+      }
+      renderTab2Budget();
+      showToast("총 예산을 정확히 1억원(10,000만원)으로 자동 조정했습니다.", "success");
+    }
+
+    function updateBudgetSummaryAndChart() {
+      const total = currentPlan.budget.reduce((acc, b) => acc + b.amountManwon, 0);
+      const display = document.getElementById("budget-total-display");
+      const badge = document.getElementById("budget-status-badge");
+
+      display.textContent = formatManwon(total);
+      const diff = total - 10000;
+
+      if (diff === 0) {
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+        badge.textContent = "✓ 1억원 정확히 일치";
+      } else if (diff > 0) {
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700";
+        badge.textContent = `⚠ ${diff.toLocaleString()}만원 초과 (추가 대출 불가)`;
+      } else {
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+        badge.textContent = `잔여 ${Math.abs(diff).toLocaleString()}만원 미배정`;
+      }
+
+      // Render or Update Doughnut Chart
+      const ctx = document.getElementById("budgetChart").getContext("2d");
+      const labels = currentPlan.budget.map(b => b.category);
+      const values = currentPlan.budget.map(b => b.amountManwon);
+
+      if (budgetChartInstance) {
+        budgetChartInstance.data.labels = labels;
+        budgetChartInstance.data.datasets[0].data = values;
+        budgetChartInstance.update();
+      } else {
+        budgetChartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: BUDGET_COLORS,
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { boxWidth: 10, font: { size: 11, family: "Pretendard" }, padding: 12 }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = ctx.raw;
+                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                    return ` ${ctx.label}: ${val.toLocaleString()}만원 (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // TAB 3: 수익구조 & 손익
+    function renderTab3Revenue() {
+      const rev = currentPlan.revenue;
+      const kpis = [
+        { label: "객단가 (ARPU)", value: formatWon(rev.arpuWon), icon: "fa-tag", color: "text-indigo-600 bg-indigo-50" },
+        { label: "월 예상 고객 수", value: `${rev.monthlyCustomers.toLocaleString()}명`, icon: "fa-user-group", color: "text-blue-600 bg-blue-50" },
+        { label: "월 예상 매출", value: formatManwon(rev.monthlyRevenueManwon), icon: "fa-coins", color: "text-emerald-600 bg-emerald-50" },
+        { label: "월 고정비", value: formatManwon(rev.monthlyFixedCostManwon), icon: "fa-building", color: "text-slate-600 bg-slate-100" },
+        { label: "월 변동비", value: formatManwon(rev.monthlyVariableCostManwon), icon: "fa-boxes-stacked", color: "text-amber-600 bg-amber-50" },
+        { label: "월 예상 순이익", value: formatManwon(rev.monthlyNetProfitManwon), icon: "fa-sack-dollar", color: rev.monthlyNetProfitManwon >= 0 ? "text-emerald-700 bg-emerald-50" : "text-rose-600 bg-rose-50" },
+        { label: "손익분기점 (BEP)", value: `오픈 후 ${rev.bepMonths}개월`, icon: "fa-flag-checkered", color: "text-violet-600 bg-violet-50" },
+        { label: "12개월차 현금잔고", value: formatManwon(rev.cashflow12Months[rev.cashflow12Months.length - 1]?.cumulativeCashManwon || 0), icon: "fa-vault", color: "text-cyan-600 bg-cyan-50" }
+      ];
+
+      document.getElementById("revenue-kpi-grid").innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500">${k.label}</span>
+            <span class="w-7 h-7 rounded-lg ${k.color} flex items-center justify-center text-xs"><i class="fa-solid ${k.icon}"></i></span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900">${k.value}</div>
+        </div>
+      `).join("");
+
+      // 12-Month Table
+      document.getElementById("cashflow-table-body").innerHTML = rev.cashflow12Months.map(row => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-2.5 px-4 font-bold text-slate-900">${row.month}개월차</td>
+          <td class="py-2.5 px-4 text-right font-medium">${row.revenueManwon.toLocaleString()}만원</td>
+          <td class="py-2.5 px-4 text-right text-slate-500">${row.costManwon.toLocaleString()}만원</td>
+          <td class="py-2.5 px-4 text-right font-bold ${row.profitManwon >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+            ${row.profitManwon > 0 ? '+' : ''}${row.profitManwon.toLocaleString()}만원
+          </td>
+          <td class="py-2.5 px-4 text-right font-bold text-indigo-700">${row.cumulativeCashManwon.toLocaleString()}만원</td>
+          <td class="py-2.5 px-4 text-xs text-slate-600">${row.milestone}</td>
+        </tr>
+      `).join("");
+
+      // 12-Month Chart
+      const ctx = document.getElementById("cashflowChart").getContext("2d");
+      const labels = rev.cashflow12Months.map(r => `${r.month}개월`);
+      const revenues = rev.cashflow12Months.map(r => r.revenueManwon);
+      const profits = rev.cashflow12Months.map(r => r.profitManwon);
+      const cash = rev.cashflow12Months.map(r => r.cumulativeCashManwon);
+
+      if (cashflowChartInstance) cashflowChartInstance.destroy();
+      cashflowChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "line",
+              label: "누적 현금잔고 (만원)",
+              data: cash,
+              borderColor: "#4f46e5",
+              backgroundColor: "rgba(79, 70, 229, 0.1)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              yAxisID: "y"
+            },
+            {
+              type: "bar",
+              label: "월 매출 (만원)",
+              data: revenues,
+              backgroundColor: "rgba(59, 130, 246, 0.65)",
+              borderRadius: 6,
+              yAxisID: "y"
+            },
+            {
+              type: "bar",
+              label: "월 순이익 (만원)",
+              data: profits,
+              backgroundColor: profits.map(p => p >= 0 ? "rgba(16, 185, 129, 0.8)" : "rgba(244, 63, 94, 0.8)"),
+              borderRadius: 6,
+              yAxisID: "y"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { font: { size: 11, family: "Pretendard" } } }
+          },
+          scales: {
+            y: {
+              grid: { color: "#f1f5f9" },
+              ticks: { font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // TAB 4: 비상대응 매뉴얼
+    function renderTab4Crisis() {
+      const grid = document.getElementById("crisis-grid");
+      grid.innerHTML = currentPlan.crises.map((c, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold flex items-center justify-center">0${idx + 1}</span>
+                <h4 class="text-sm sm:text-base font-bold text-slate-900">${c.title}</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200 shrink-0">${c.severity}</span>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              <div class="text-[11px] font-bold text-slate-500 mb-1"><i class="fa-solid fa-radar text-amber-500 mr-1"></i>발생 징후</div>
+              <p class="text-xs text-slate-700 leading-relaxed">${c.warningSigns}</p>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5"><i class="fa-solid fa-bolt text-indigo-500 mr-1"></i>즉각 대응 플랜 (Step-by-Step)</div>
+              <ol class="space-y-1.5 text-xs text-slate-700">
+                ${c.actionSteps.map((step, i) => `<li class="flex items-start gap-2"><span class="font-bold text-indigo-600">${i + 1}.</span><span>${step}</span></li>`).join("")}
+              </ol>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-amber-800 mb-0.5"><i class="fa-solid fa-piggy-bank mr-1"></i>비상예비비 집행 기준</div>
+            <p class="text-xs text-amber-900 font-medium">${c.reserveTrigger}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // TAB 5: 기말고사 대비 커리큘럼 & 답안지
+    function renderTab5Exam() {
+      const ex = currentPlan.examPrep;
+
+      // 1. 5-Step Curriculum
+      document.getElementById("exam-curriculum-list").innerHTML = ex.curriculum.map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-2.5 sm:w-52 shrink-0">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${item.step}단계</span>
+            <span class="text-sm font-bold text-slate-900">${item.title}</span>
+          </div>
+          <div class="flex-1 space-y-1">
+            <div class="text-xs font-bold text-indigo-700 bg-indigo-50 inline-block px-2 py-0.5 rounded-md">핵심 숫자/키워드: ${item.keyNumbers}</div>
+            <p class="text-xs text-slate-600">${item.studyTip}</p>
+          </div>
+        </div>
+      `).join("");
+
+      // 2. Answer Sheet Template
+      const ans = ex.answerSheet;
+      const sections = [
+        { label: "1. 서론 (사업 개요 & 핵심 가치)", content: ans.intro },
+        { label: "2. 본론 (타겟 고객 · 차별화 · 3개월 준비 로드맵)", content: ans.bodyPlan },
+        { label: "3. 1억원 예산 배분 & 수익구조(BEP)", content: ans.budgetAndRevenue },
+        { label: "4. 위기관리 및 비상대응 전략", content: ans.crisisResponse },
+        { label: "5. 결론 (1년 생존 확신 & 비전)", content: ans.conclusion }
+      ];
+
+      document.getElementById("exam-answer-sheet").innerHTML = sections.map(s => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+          <h4 class="text-xs sm:text-sm font-extrabold text-indigo-900 mb-1.5">${s.label}</h4>
+          <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${s.content}</p>
+        </div>
+      `).join("");
+
+      // 3. Professor Q&A
+      document.getElementById("exam-qa-list").innerHTML = ex.professorQA.map((qa, i) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+          <div class="text-xs sm:text-sm font-bold text-slate-900 flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] shrink-0 mt-0.5">Q${i + 1}</span>
+            <span>${qa.question}</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 flex items-start gap-2 pl-1">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0 mt-0.5">A</span>
+            <span class="leading-relaxed">${qa.modelAnswer}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Copy Exam Answer Sheet to Clipboard (using document.execCommand for iFrame compatibility)
+    function copyExamSheet() {
+      if (!currentPlan) return;
+      const ans = currentPlan.examPrep.answerSheet;
+      const textToCopy = `[1억 창업 기말고사 서술형 답안지 - ${currentPlan.companyName}]
+슬로건: ${currentPlan.slogan}
+
+1. 서론 (사업 개요 & 핵심 가치)
+${ans.intro}
+
+2. 본론 (타겟 · 차별화 · 3개월 준비)
+${ans.bodyPlan}
+
+3. 1억원 예산 배분 & 수익구조(BEP)
+${ans.budgetAndRevenue}
+
+4. 위기관리 및 비상대응 전략
+${ans.crisisResponse}
+
+5. 결론 (1년 생존 전략)
+${ans.conclusion}`;
+
+      const textarea = document.createElement("textarea");
+      textarea.value = textToCopy;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("기말고사 전체 답안이 클립보드에 복사되었습니다!", "success");
+      } catch (err) {
+        showToast("복사에 실패했습니다. 직접 선택하여 복사해주세요.", "error");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================================
+    // 6. LOCALSTORAGE SAVED PLANS MANAGEMENT
+    // =========================================================================
+    function getSavedPlans() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function updateSavedCountBadges() {
+      const count = getSavedPlans().length;
+      document.getElementById("saved-count-desktop").textContent = count;
+      document.getElementById("saved-count-mobile").textContent = count;
+    }
+
+    function saveCurrentPlan() {
+      if (!currentPlan) return;
+      const saved = getSavedPlans();
+      const newEntry = {
+        id: Date.now(),
+        savedAt: new Date().toLocaleDateString("ko-KR"),
+        meta: currentIdeaMeta,
+        plan: currentPlan
+      };
+      saved.unshift(newEntry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(0, 15))); // Keep latest 15
+      updateSavedCountBadges();
+      showToast(`'${currentPlan.companyName}' 플랜이 보관함에 저장되었습니다.`, "success");
+    }
+
+    function loadSavedPlan(id) {
+      const saved = getSavedPlans();
+      const found = saved.find(item => item.id === id);
+      if (!found) return;
+      currentPlan = found.plan;
+      currentIdeaMeta = found.meta || { idea: found.plan.companyName, region: "", team: "", diff: "" };
+      document.getElementById("business-idea").value = currentIdeaMeta.idea || "";
+      document.getElementById("target-region").value = currentIdeaMeta.region || "";
+      document.getElementById("team-size").value = currentIdeaMeta.team || "";
+      document.getElementById("key-diff").value = currentIdeaMeta.diff || "";
+
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("results-dashboard").classList.remove("hidden");
+      renderAllTabs();
+      toggleSavedDrawer();
+      showToast(`'${currentPlan.companyName}' 플랜을 불러왔습니다.`, "info");
+    }
+
+    function deleteSavedPlan(id, event) {
+      event.stopPropagation();
+      const saved = getSavedPlans().filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      updateSavedCountBadges();
+      renderSavedPlansList();
+      showToast("저장된 플랜을 삭제했습니다.", "info");
+    }
+
+    function renderSavedPlansList() {
+      const list = document.getElementById("saved-plans-list");
+      const saved = getSavedPlans();
+      if (saved.length === 0) {
+        list.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">저장된 창업 플랜이 없습니다.<br/>플랜 생성 후 '현재 플랜 저장'을 눌러보세요.</div>`;
+        return;
+      }
+      list.innerHTML = saved.map(item => `
+        <div onclick="loadSavedPlan(${item.id})" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition group">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-900 group-hover:text-indigo-700">${item.plan.companyName}</div>
+              <div class="text-xs text-slate-500 mt-0.5 line-clamp-1">${item.meta?.idea || item.plan.slogan}</div>
+            </div>
+            <button onclick="deleteSavedPlan(${item.id}, event)" class="p-1 text-slate-400 hover:text-rose-600 transition" title="삭제">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>BEP ${item.plan.revenue?.bepMonths || '-'}개월</span>
+            <span>${item.savedAt}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE AI MENTOR CHAT (Contextual Follow-ups)
+    // =========================================================================
+    function sendQuickChat(question) {
+      document.getElementById("chat-input").value = question;
+      handleChatSubmit(new Event("submit"));
+    }
+
+    function appendChatMessage(role, text) {
+      const box = document.getElementById("chat-messages");
+      const wrapper = document.createElement("div");
+      if (role === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-xs sm:text-sm shadow-2xs max-w-[85%] whitespace-pre-line">
+            ${escapeHtml(text)}
+          </div>`;
+      } else {
+        wrapper.className = "flex items-start gap-2.5";
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-2.5 text-xs sm:text-sm text-slate-700 shadow-2xs max-w-[85%] whitespace-pre-line leading-relaxed">
+            ${escapeHtml(text)}
+          </div>`;
+      }
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      return wrapper;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      if (!currentPlan) {
+        showToast("먼저 1억 창업 플랜을 생성해주세요.", "warning");
+        return;
+      }
+      const input = document.getElementById("chat-input");
+      const question = input.value.trim();
+      if (!question) return;
+
+      input.value = "";
+      appendChatMessage("user", question);
+
+      const sendBtn = document.getElementById("chat-send-btn");
+      sendBtn.disabled = true;
+      const loadingBubble = appendChatMessage("ai", "답변을 작성하고 있습니다...");
+
+      const contextSummary = JSON.stringify({
+        companyName: currentPlan.companyName,
+        slogan: currentPlan.slogan,
+        budget: currentPlan.budget,
+        revenue: {
+          arpuWon: currentPlan.revenue.arpuWon,
+          monthlyRevenueManwon: currentPlan.revenue.monthlyRevenueManwon,
+          monthlyNetProfitManwon: currentPlan.revenue.monthlyNetProfitManwon,
+          bepMonths: currentPlan.revenue.bepMonths
+        },
+        crises: currentPlan.crises.map(c => c.title)
+      });
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `[현재 창업 플랜 컨텍스트]\n${contextSummary}\n\n[사용자 질문]\n${question}`
+          }]
+        }],
+        systemInstruction: {
+          parts: [{
+            text: "당신은 1억 창업 시뮬레이션(자본금 1억원 고정, 추가 대출 불가, 3개월 준비, 1년 생존) 전문 AI 멘토이자 대학 기말고사 코치입니다. 현재 창업 플랜의 숫자와 맥락을 정확히 반영하여 간결하고 실용적인 한국어로 답변하세요."
+          }]
+        }
+      };
+
+      try {
+        const res = await fetchWithRetry(GEMINI_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "답변을 생성하지 못했습니다.";
+        loadingBubble.remove();
+        appendChatMessage("ai", reply);
+      } catch (err) {
+        loadingBubble.remove();
+        appendChatMessage("ai", "죄송합니다. 네트워크 오류로 답변을 가져오지 못했습니다. 다시 시도해주세요.");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      updateSavedCountBadges();
+    };
+  </script>
+</body>
+</html>
